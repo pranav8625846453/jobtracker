@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+sqlalchemy
+python-jose[cryptography]
+pwdlib[argon2]
+python-multipart
+python-dotenv
+email-validator
+streamlit>=1.69.0
+httpx2
