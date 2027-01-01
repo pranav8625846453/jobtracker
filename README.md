@@ -11,8 +11,6 @@ frontend/streamlit_app.py
 tests/                   Backend regression tests
 .streamlit/config.toml   Streamlit theme
 requirements.txt         Runtime dependencies
-Dockerfile               Container image definition
-docker-compose.yml       Backend and frontend services
 ```
 
 The SQLite database is stored at `backend/job_tracker.db` by default. Set
@@ -48,36 +46,21 @@ Start the dashboard in a second terminal:
 The dashboard connects to `http://127.0.0.1:8000` by default. Override
 `JOBTRACKER_API_URL` if the backend runs elsewhere.
 
-## Run with Docker
+## Deploy the API to Render
 
-Create `.env` and set a real secret:
+Create a Render Blueprint from this repository using `render.yaml`. For an
+existing Render web service, use these settings:
 
-```powershell
-Copy-Item .env.example .env
-```
+- Root Directory: repository root (leave blank)
+- Build Command: `pip install -r backend/requirements.txt`
+- Start Command: `python -m uvicorn backend.main:app --host 0.0.0.0 --port $PORT`
+- Environment Variable: `SECRET_KEY` set to a long, random value
 
-Build and start both services:
-
-```powershell
-docker compose up --build
-```
-
-- Dashboard: <http://127.0.0.1:8501>
-- API: <http://127.0.0.1:8000>
-- API documentation: <http://127.0.0.1:8000/docs>
-
-Stop the services:
-
-```powershell
-docker compose down
-```
-
-The SQLite database is persisted in the `backend_data` Docker volume.
+The `backend.main` module must be started from the repository root because the
+backend uses package-relative imports.
 
 ## Verify
 
 ```powershell
 .\env\Scripts\python.exe -m unittest discover -s tests
-docker compose config
-docker compose build
 ```
